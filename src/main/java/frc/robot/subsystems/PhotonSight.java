@@ -59,7 +59,7 @@ public class PhotonSight {
     private final EstimateConsumer estConsumer;
 
     private final AprilTagFieldLayout kTagLayout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
-    private final String kCameraName = "Cam";
+    private final String kCameraName = "Sniper1";
     private final Transform3d kRobotToCam = new Transform3d();
 
     private final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(4, 4, 8);

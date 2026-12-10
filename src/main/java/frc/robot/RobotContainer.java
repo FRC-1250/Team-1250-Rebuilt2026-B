@@ -41,6 +41,7 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Limelight;
 import frc.robot.subsystems.Limelight.LimelightLocalizationMode;
 import frc.robot.subsystems.Loader;
+import frc.robot.subsystems.PhotonSight;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Shooter.ShooterVelocity;
 import frc.robot.subsystems.Swerve;
@@ -79,6 +80,8 @@ public class RobotContainer {
             intake,
             loader,
             shooter);
+
+    public final PhotonSight photonSight = new PhotonSight(swerve::addVisionMeasurement);
 
     private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond);

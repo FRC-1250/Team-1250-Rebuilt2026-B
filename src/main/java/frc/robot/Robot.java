@@ -18,6 +18,8 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.subsystems.PhotonSight;
+import frc.robot.subsystems.Swerve;
 import frc.robot.telemetry.HealthMonitor;
 import frc.robot.utility.LimelightHelpers;
 
@@ -64,6 +66,7 @@ public class Robot extends TimedRobot {
         robotContainer.updateTargetState();
         robotContainer.processShiftClock();
         robotContainer.getTimeLeftInShift();
+        robotContainer.photonSight.periodic();
         SmartDashboard.putNumber("Shift Time", robotContainer.getTimeLeftInShift());
         SmartDashboard.putString("Shift", robotContainer.getShift().toString());
         SmartDashboard.putNumber("Match time", DriverStation.getMatchTime());
@@ -134,4 +137,5 @@ public class Robot extends TimedRobot {
     @Override
     public void testExit() {
     }
+
 }
