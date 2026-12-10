@@ -54,12 +54,15 @@ import frc.robot.Robot;
  */
 public class PhotonSight {
     private final PhotonCamera camera;
+    private final PhotonCamera camera2;
     private final PhotonPoseEstimator photonEstimator;
+    private final PhotonPoseEstimator photonEstimator2;
     private Matrix<N3, N1> curStdDevs;
     private final EstimateConsumer estConsumer;
 
     private final AprilTagFieldLayout kTagLayout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
     private final String kCameraName = "Sniper1";
+    private final String lCameraName = "AssaultRifle1";
     private final Transform3d kRobotToCam = new Transform3d();
 
     private final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(4, 4, 8);
@@ -77,7 +80,9 @@ public class PhotonSight {
     public PhotonSight(EstimateConsumer estConsumer) {
         this.estConsumer = estConsumer;
         camera = new PhotonCamera(kCameraName);
+        camera2 = new PhotonCamera(lCameraName);
         photonEstimator = new PhotonPoseEstimator(kTagLayout, kRobotToCam);
+        photonEstimator2 = new PhotonPoseEstimator(kTagLayout, kRobotToCam);
 
         // ----- Simulation
         if (Robot.isSimulation()) {
@@ -113,6 +118,33 @@ public class PhotonSight {
             visionEst = photonEstimator.estimateCoprocMultiTagPose(result);
             if (visionEst.isEmpty()) {
                 visionEst = photonEstimator.estimateLowestAmbiguityPose(result);
+            }
+            updateEstimationStdDevs(visionEst, result.getTargets());
+
+            if (Robot.isSimulation()) {
+                visionEst.ifPresentOrElse(
+                        est -> getSimDebugField()
+                                .getObject("VisionEstimation")
+                                .setPose(est.estimatedPose.toPose2d()),
+                        () -> {
+                            getSimDebugField().getObject("VisionEstimation").setPoses();
+                        });
+            }
+
+            visionEst.ifPresent(
+                    est -> {
+                        // Change our trust in the measurement based on the tags we can see
+                        var estStdDevs = getEstimationStdDevs();
+
+                        estConsumer.accept(
+                                est.estimatedPose.toPose2d(), est.timestampSeconds, estStdDevs);
+                    });
+        }
+        Optional<EstimatedRobotPose> visionEst = Optional.empty();
+        for (var result : camera2.getAllUnreadResults()) {
+            visionEst = photonEstimator2.estimateCoprocMultiTagPose(result);
+            if (visionEst.isEmpty()) {
+                visionEst = photonEstimator2.estimateLowestAmbiguityPose(result);
             }
             updateEstimationStdDevs(visionEst, result.getTargets());
 
